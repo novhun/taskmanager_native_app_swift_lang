@@ -10,8 +10,10 @@ struct SidebarView: View {
     let allTags: [String]
     @Binding var selection: SidebarSelection?
     @Binding var theme: AppTheme
+    var usesNavigationLinks: Bool = false
 
     let onNewList: () -> Void
+    var onNewTask: (() -> Void)? = nil
     let onEditList: (TaskList) -> Void
     let onDeleteList: (TaskList) -> Void
     let onOpenSettings: () -> Void
@@ -41,41 +43,35 @@ struct SidebarView: View {
                         }
                     } else {
                         ForEach(lists) { list in
-                            HStack(spacing: 10) {
-                                ZStack {
-                                    Circle()
-                                        .fill(list.color.gradient)
-                                        .frame(width: 26, height: 26)
-                                    Image(systemName: list.iconName)
-                                        .font(.system(size: 11, weight: .bold))
-                                        .foregroundStyle(.white)
+                            if usesNavigationLinks {
+                                NavigationLink(value: SidebarSelection.list(list.id)) {
+                                    listRowContent(list)
                                 }
-
-                                Text(loc.localizedListName(list.name))
-                                    .font(AppFonts.taskTitle(density))
-                                    .lineLimit(1)
-
-                                Spacer()
-
-                                Text("\(list.activeTaskCount)")
-                                    .font(AppFonts.caption(density).weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                            }
-                            .padding(.vertical, 2)
-                            .tag(SidebarSelection.list(list.id))
-                            .contextMenu {
-                                Button {
-                                    onEditList(list)
-                                } label: {
-                                    Label(loc.t("edit_list"), systemImage: "pencil")
+                                .contextMenu {
+                                    listContextMenu(for: list)
                                 }
+                                #if os(iOS)
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    Button(role: .destructive) {
+                                        onDeleteList(list)
+                                    } label: {
+                                        Label(loc.t("delete_list"), systemImage: "trash")
+                                    }
 
-                                Button(role: .destructive) {
-                                    onDeleteList(list)
-                                } label: {
-                                    Label(loc.t("delete_list"), systemImage: "trash")
+                                    Button {
+                                        onEditList(list)
+                                    } label: {
+                                        Label(loc.t("edit_list"), systemImage: "pencil")
+                                    }
+                                    .tint(.blue)
                                 }
+                                #endif
+                            } else {
+                                listRowContent(list)
+                                    .tag(SidebarSelection.list(list.id))
+                                    .contextMenu {
+                                        listContextMenu(for: list)
+                                    }
                             }
                         }
                     }
@@ -95,20 +91,14 @@ struct SidebarView: View {
                 if !allTags.isEmpty {
                     Section {
                         ForEach(allTags, id: \.self) { tag in
-                            HStack(spacing: 10) {
-                                Image(systemName: "number.circle.fill")
-                                    .font(.body)
-                                    .foregroundStyle(theme.isGlass ? Color(red: 0.68, green: 0.72, blue: 1.0) : .indigo)
-                                Text(loc.localizedTagName(tag))
-                                    .font(AppFonts.body(density))
-                                    .lineLimit(1)
-                                Spacer()
-                                Text("\(activeCount(forTag: tag))")
-                                    .font(AppFonts.caption(density).weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
+                            if usesNavigationLinks {
+                                NavigationLink(value: SidebarSelection.tag(tag)) {
+                                    tagRowContent(tag)
+                                }
+                            } else {
+                                tagRowContent(tag)
+                                    .tag(SidebarSelection.tag(tag))
                             }
-                            .tag(SidebarSelection.tag(tag))
                         }
                     } header: {
                         Text(loc.t("tags"))
@@ -132,11 +122,23 @@ struct SidebarView: View {
             #endif
             .scrollContentBackground(.hidden)
         }
-        .navigationTitle(loc.t("app_name"))
+        .navigationTitle(loc.t(usesNavigationLinks ? "tab_lists" : "app_name"))
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(action: onOpenSettings) {
-                    Label(loc.t("settings"), systemImage: "gearshape.fill")
+            ToolbarItemGroup(placement: .primaryAction) {
+                if usesNavigationLinks {
+                    Button(action: onNewList) {
+                        Label(loc.t("new_list"), systemImage: "folder.badge.plus")
+                    }
+
+                    if let onNewTask {
+                        Button(action: onNewTask) {
+                            Label(loc.t("new_task"), systemImage: "plus")
+                        }
+                    }
+                } else {
+                    Button(action: onOpenSettings) {
+                        Label(loc.t("settings"), systemImage: "gearshape.fill")
+                    }
                 }
             }
         }
@@ -146,54 +148,121 @@ struct SidebarView: View {
         AdaptiveGlassContainer(theme: theme, spacing: 8) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(SmartList.allCases) { smart in
-                    let isSelected = selection == .smart(smart)
-                    Button {
-                        selection = .smart(smart)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                ZStack {
-                                    Circle()
-                                        .fill(smart.color.gradient)
-                                        .frame(width: 28, height: 28)
-                                    Image(systemName: smart.symbolName)
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(.white)
-                                }
-
-                                Spacer()
-
-                                Text("\(count(for: smart))")
-                                    .font(AppFonts.smartTileCount(density))
-                                    .foregroundStyle(isSelected ? .white : .primary)
-                                    .monospacedDigit()
-                            }
-
-                            Text(smart.title(loc))
-                                .font(AppFonts.smartTileTitle(density))
-                                .foregroundStyle(isSelected ? .white : .secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                    if usesNavigationLinks {
+                        NavigationLink(value: SidebarSelection.smart(smart)) {
+                            smartTileContent(smart: smart, isSelected: false)
                         }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .themedCard(
-                            theme: theme,
-                            colorScheme: colorScheme,
-                            cornerRadius: 14,
-                            tint: isSelected ? smart.color.opacity(0.65) : nil,
-                            interactive: true
-                        )
-                        .background {
-                            if isSelected && !theme.isGlass {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(smart.color.gradient)
-                            }
+                        .buttonStyle(.plain)
+                    } else {
+                        let isSelected = selection == .smart(smart)
+                        Button {
+                            selection = .smart(smart)
+                        } label: {
+                            smartTileContent(smart: smart, isSelected: isSelected)
                         }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
+        }
+    }
+
+    private func smartTileContent(smart: SmartList, isSelected: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                ZStack {
+                    Circle()
+                        .fill(smart.color.gradient)
+                        .frame(width: 28, height: 28)
+                    Image(systemName: smart.symbolName)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
+
+                Spacer()
+
+                Text("\(count(for: smart))")
+                    .font(AppFonts.smartTileCount(density))
+                    .foregroundStyle(isSelected ? .white : .primary)
+                    .monospacedDigit()
+            }
+
+            Text(smart.title(loc))
+                .font(AppFonts.smartTileTitle(density))
+                .foregroundStyle(isSelected ? .white : .secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .themedCard(
+            theme: theme,
+            colorScheme: colorScheme,
+            cornerRadius: 14,
+            tint: isSelected ? smart.color.opacity(0.65) : nil,
+            interactive: true
+        )
+        .background {
+            if isSelected && !theme.isGlass {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(smart.color.gradient)
+            }
+        }
+    }
+
+    private func listRowContent(_ list: TaskList) -> some View {
+        HStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(list.color.gradient)
+                    .frame(width: 26, height: 26)
+                Image(systemName: list.iconName)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+
+            Text(loc.localizedListName(list.name))
+                .font(AppFonts.taskTitle(density))
+                .lineLimit(1)
+
+            Spacer()
+
+            Text("\(list.activeTaskCount)")
+                .font(AppFonts.caption(density).weight(.semibold))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func tagRowContent(_ tag: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "number.circle.fill")
+                .font(.body)
+                .foregroundStyle(theme.isGlass ? Color(red: 0.68, green: 0.72, blue: 1.0) : .indigo)
+            Text(loc.localizedTagName(tag))
+                .font(AppFonts.body(density))
+                .lineLimit(1)
+            Spacer()
+            Text("\(activeCount(forTag: tag))")
+                .font(AppFonts.caption(density).weight(.semibold))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+        }
+    }
+
+    @ViewBuilder
+    private func listContextMenu(for list: TaskList) -> some View {
+        Button {
+            onEditList(list)
+        } label: {
+            Label(loc.t("edit_list"), systemImage: "pencil")
+        }
+
+        Button(role: .destructive) {
+            onDeleteList(list)
+        } label: {
+            Label(loc.t("delete_list"), systemImage: "trash")
         }
     }
 

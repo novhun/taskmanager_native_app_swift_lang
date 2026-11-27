@@ -187,6 +187,7 @@ struct TaskListView: View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
                     }
+                    .scrollDismissesKeyboard(.interactively)
                 } else {
                     List {
                         Section {
@@ -205,7 +206,7 @@ struct TaskListView: View {
                                     task: task,
                                     theme: theme,
                                     showListBadge: showListBadge,
-                                    isSelected: selectedTask?.id == task.id,
+                                    isSelected: !isCompactWidth && selectedTask?.id == task.id,
                                     onToggleComplete: {
                                         TaskDatabaseService.toggleCompletion(for: task, in: modelContext)
                                     },
@@ -255,6 +256,7 @@ struct TaskListView: View {
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
+                    .scrollDismissesKeyboard(.interactively)
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -506,6 +508,7 @@ struct TaskListView: View {
                         .font(AppFonts.body(density))
                         .textFieldStyle(.plain)
                         .focused($quickAddFocused)
+                        .submitLabel(.done)
                         .onSubmit(submitQuickAdd)
 
                     if !quickAddTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
