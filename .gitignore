@@ -1,0 +1,43 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode user data & workspace state
+**/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.app
+
+# Build directories & DerivedData
+build/
+DerivedData/
+ModuleCache.noindex/
+OptimizationProfiles/
+*.profdata
+
+# Swift Package Manager & Playgrounds
+.build/
+.swiftpm/
+*.playground/timeline.xctimeline
+
+# Fastlane / CocoaPods / Carthage (if added later)
+Pods/
+Carthage/Build/
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Editor & AI assistant local folders
+.agents/
+.gemini/
+.vscode/
+.idea/
