@@ -69,22 +69,22 @@ final class LocalizationManager {
     }
 
     func localizedListName(_ rawName: String) -> String {
-        switch rawName {
-        case "Work": return t("list_work")
-        case "Personal": return t("list_personal")
-        case "Errands": return t("list_errands")
+        switch rawName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "work": return t("list_work")
+        case "personal": return t("list_personal")
+        case "errands": return t("list_errands")
         default: return rawName
         }
     }
 
     func localizedTagName(_ rawTag: String) -> String {
-        switch rawTag {
-        case "Roadmap": return t("tag_roadmap")
-        case "Design": return t("tag_design")
-        case "Health": return t("tag_health")
-        case "Shopping": return t("tag_shopping")
-        case "Engineering": return t("tag_engineering")
-        case "Reading": return t("tag_reading")
+        switch rawTag.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "roadmap": return t("tag_roadmap")
+        case "design": return t("tag_design")
+        case "health": return t("tag_health")
+        case "shopping": return t("tag_shopping")
+        case "engineering": return t("tag_engineering")
+        case "reading": return t("tag_reading")
         default: return rawTag
         }
     }

@@ -268,7 +268,7 @@ struct TaskDetailView: View {
                 Picker(loc.t("list"), selection: selectedListIDBinding) {
                     Text(loc.t("smart_inbox")).tag(UUID?.none)
                     ForEach(lists) { list in
-                        Label(list.name, systemImage: list.iconName).tag(UUID?.some(list.id))
+                        Label(loc.localizedListName(list.name), systemImage: list.iconName).tag(UUID?.some(list.id))
                     }
                 }
                 .labelsHidden()
@@ -345,7 +345,7 @@ struct TaskDetailView: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "number")
                                     .font(.caption2)
-                                Text(tag)
+                                Text(loc.localizedTagName(tag))
                                     .font(AppFonts.pill(density).weight(.medium))
                                 Button {
                                     task.tags.removeAll { $0 == tag }
@@ -391,7 +391,7 @@ struct TaskDetailView: View {
                                 task.updatedAt = Date()
                                 try? modelContext.save()
                             } label: {
-                                Label(suggestion, systemImage: "plus")
+                                Label(loc.localizedTagName(suggestion), systemImage: "plus")
                                     .font(AppFonts.pill(density))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
@@ -411,7 +411,7 @@ struct TaskDetailView: View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
                 Button {
-                    let copy = TaskDatabaseService.duplicate(task, in: modelContext)
+                    let copy = TaskDatabaseService.duplicate(task, copyLabel: loc.t("copy_suffix"), in: modelContext)
                     onDuplicate(copy)
                 } label: {
                     Label(loc.t("duplicate"), systemImage: "doc.on.doc")

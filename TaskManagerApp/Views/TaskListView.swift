@@ -48,11 +48,11 @@ struct TaskListView: View {
             return (smart.title(loc), smart.symbolName, smart.color)
         case .list(let listID):
             if let list = lists.first(where: { $0.id == listID }) {
-                return (list.name, list.iconName, list.color)
+                return (loc.localizedListName(list.name), list.iconName, list.color)
             }
             return (loc.t("list"), "list.bullet", .blue)
         case .tag(let tag):
-            return ("#\(tag)", "number.circle.fill", .indigo)
+            return ("#\(loc.localizedTagName(tag))", "number.circle.fill", .indigo)
         }
     }
 
@@ -103,7 +103,14 @@ struct TaskListView: View {
         let searched = trimmedSearch.isEmpty ? filteredByStatus : filteredByStatus.filter { task in
             task.title.localizedCaseInsensitiveContains(trimmedSearch)
             || task.notes.localizedCaseInsensitiveContains(trimmedSearch)
-            || task.tags.contains { $0.localizedCaseInsensitiveContains(trimmedSearch) }
+            || task.tags.contains {
+                $0.localizedCaseInsensitiveContains(trimmedSearch)
+                || loc.localizedTagName($0).localizedCaseInsensitiveContains(trimmedSearch)
+            }
+            || (task.list.map {
+                $0.name.localizedCaseInsensitiveContains(trimmedSearch)
+                || loc.localizedListName($0.name).localizedCaseInsensitiveContains(trimmedSearch)
+            } ?? false)
         }
 
         return searched.sorted { lhs, rhs in
@@ -602,7 +609,7 @@ struct TaskListView: View {
                     task.updatedAt = Date()
                     try? modelContext.save()
                 } label: {
-                    Label(list.name, systemImage: list.iconName)
+                    Label(loc.localizedListName(list.name), systemImage: list.iconName)
                 }
             }
         } label: {
@@ -610,7 +617,7 @@ struct TaskListView: View {
         }
 
         Button {
-            let copy = TaskDatabaseService.duplicate(task, in: modelContext)
+            let copy = TaskDatabaseService.duplicate(task, copyLabel: loc.t("copy_suffix"), in: modelContext)
             selectedTask = copy
         } label: {
             Label(loc.t("duplicate"), systemImage: "doc.on.doc")

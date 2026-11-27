@@ -203,7 +203,7 @@ struct NewTaskSheet: View {
                 Picker(loc.t("list"), selection: $selectedListID) {
                     Text(loc.t("smart_inbox")).tag(UUID?.none)
                     ForEach(lists) { list in
-                        Label(list.name, systemImage: list.iconName).tag(UUID?.some(list.id))
+                        Label(loc.localizedListName(list.name), systemImage: list.iconName).tag(UUID?.some(list.id))
                     }
                 }
                 .labelsHidden()
@@ -268,7 +268,7 @@ struct NewTaskSheet: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "number")
                                     .font(.caption2)
-                                Text(tag)
+                                Text(loc.localizedTagName(tag))
                                     .font(AppFonts.pill(density).weight(.medium))
                                 Button {
                                     tags.removeAll { $0 == tag }
@@ -309,7 +309,7 @@ struct NewTaskSheet: View {
                             Button {
                                 tags.append(suggestion)
                             } label: {
-                                Label(suggestion, systemImage: "plus")
+                                Label(loc.localizedTagName(suggestion), systemImage: "plus")
                                     .font(AppFonts.pill(density))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)

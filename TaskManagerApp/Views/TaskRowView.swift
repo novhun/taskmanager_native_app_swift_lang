@@ -157,7 +157,7 @@ struct TaskRowView: View {
                 if showListBadge, let list = task.list {
                     MetadataPill(
                         icon: list.iconName,
-                        text: list.name,
+                        text: loc.localizedListName(list.name),
                         color: list.color,
                         theme: theme,
                         density: density
@@ -167,7 +167,7 @@ struct TaskRowView: View {
                 ForEach(task.tags, id: \.self) { tag in
                     MetadataPill(
                         icon: "number",
-                        text: tag,
+                        text: loc.localizedTagName(tag),
                         color: theme.isGlass ? Color(red: 0.68, green: 0.72, blue: 1.0) : .indigo,
                         theme: theme,
                         density: density
