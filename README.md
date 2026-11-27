@@ -38,6 +38,7 @@ A native multiplatform task manager built with **SwiftUI**, **SwiftData**, and *
 ## Project Structure
 
 ```text
+build.sh                           # macOS release archive, .dmg, and .pkg build script
 Task Flow.xcodeproj
 TaskManagerApp/
 ├── MyApp.swift                    # App entry point, SwiftData container, macOS commands & Settings
@@ -76,12 +77,42 @@ TaskManagerApp/
 - **Minimum Deployment Targets**: iOS 26.0 / macOS 26.0 / visionOS 26.0
 - **Frameworks**: `SwiftUI`, `SwiftData`, `Observation`
 
-### Build & Run
+### Build & Run (Xcode)
 
 1. Open `Task Flow.xcodeproj` in Xcode.
 2. Select the **`Task Flow`** scheme.
 3. Choose a run destination (for example **iPhone 18 Pro**, **iPad Pro 13-inch (M5)**, or **My Mac**).
 4. Press `⌘R` to build and run.
+
+### Build macOS `.dmg` & `.pkg` (`build.sh`)
+
+Use [`build.sh`](build.sh) to archive a Universal macOS Release build (`arm64` + `x86_64`) and package installers into `build/dist/`:
+
+```bash
+# Build Task Flow.app, TaskFlow-<version>-macOS.dmg, and TaskFlow-<version>-macOS.pkg
+./build.sh
+```
+
+Common options:
+
+```bash
+./build.sh --dmg                   # Build .dmg disk image only
+./build.sh --pkg                   # Build .pkg installer only
+./build.sh --app-only              # Build and export Task Flow.app only
+./build.sh --skip-build            # Repackage existing build/export/Task Flow.app
+./build.sh --arch arm64            # Target arm64 only (universal | arm64 | x86_64)
+./build.sh --clean --run           # Clean build/ first, then launch Task Flow.app
+./build.sh --open                  # Open build/dist/ in Finder when finished
+./build.sh --help                  # Show all CLI flags
+```
+
+Outputs:
+
+- `build/export/Task Flow.app` — Exported macOS application bundle
+- `build/dist/TaskFlow-<version>-macOS.dmg` — Compressed `UDZO` disk image with `/Applications` drag-and-drop shortcut
+- `build/dist/TaskFlow-<version>-macOS.pkg` — macOS Installer package targeting `/Applications/Task Flow.app`
+
+> **Signing note:** `build.sh` automatically uses an installed `Developer ID Application` / `Developer ID Installer` certificate if found, or falls back to ad-hoc signing (`-`). You can specify identities explicitly with `--identity` and `--pkg-identity`, or force ad-hoc signing with `--adhoc`. Ad-hoc builds run locally; when opening an ad-hoc build on another Mac, use **Right-Click → Open** (or **System Settings → Privacy & Security**) to bypass Gatekeeper.
 
 ### Updating Translations
 
